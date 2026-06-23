@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Claude, set up for TOD — A working brief for Rashad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#15182a;          /* deep architectural navy-black */
+    --ink-2:#23283f;
+    --paper:#f3efe6;        /* bone / drafting paper */
+    --paper-2:#ebe5d8;
+    --brass:#bd9551;        /* TOD-adjacent gold, slightly deepened */
+    --brass-bright:#d9b06a;
+    --rule:#c9c1ac;         /* hairline on paper */
+    --rule-dark:#33384f;    /* hairline on ink */
+    --muted:#6c6655;
+    --muted-ink:#9aa0bd;
+    --white:#fbfaf6;
+    --good:#3f7d62;
+    --maxw:1180px;
+    --shadow: 0 1px 0 rgba(0,0,0,.04), 0 18px 40px -28px rgba(21,24,42,.45);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    font-size:16px; line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;}
+  /* ---------- layout ---------- */
+  .wrap{display:grid; grid-template-columns:268px 1fr; min-height:100vh;}
+  /* sidebar */
+  aside{
+    background:var(--ink); color:var(--white);
+    border-right:1px solid var(--rule-dark);
+    position:sticky; top:0; height:100vh; overflow-y:auto;
+    padding:26px 20px 40px;
+  }
+  .brand{display:flex; align-items:baseline; gap:10px; margin-bottom:4px}
+  .brand .tod{
+    font-family:"Fraunces"; font-weight:600; font-size:22px; letter-spacing:.5px; color:var(--white);
+  }
+  .brand .dot{width:7px;height:7px;border-radius:50%;background:var(--brass);display:inline-block;transform:translateY(-3px)}
+  .brand-sub{font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted-ink); margin:0 0 26px}
+  nav.sections{display:flex; flex-direction:column; gap:2px}
+  nav.sections button{
+    all:unset; cursor:pointer; display:flex; gap:12px; align-items:center;
+    padding:11px 12px; border-radius:9px; color:var(--muted-ink);
+    font-size:14.5px; font-weight:500; transition:background .15s,color .15s;
+  }
+  nav.sections button .num{
+    font-family:"IBM Plex Mono"; font-size:11px; color:var(--rule-dark);
+    width:22px; text-align:right; transition:color .15s;
+  }
+  nav.sections button:hover{background:var(--ink-2); color:var(--white)}
+  nav.sections button.active{background:var(--ink-2); color:var(--white)}
+  nav.sections button.active .num{color:var(--brass)}
+  nav.sections button.active{box-shadow:inset 2px 0 0 var(--brass)}
+  .aside-foot{margin-top:28px; padding-top:18px; border-top:1px solid var(--rule-dark);
+    font-size:11.5px; color:var(--muted-ink); line-height:1.7}
+  .aside-foot a{color:var(--brass-bright); text-decoration:none}
+  /* main */
+  main{padding:0; position:relative; overflow-x:hidden}
+  .section{display:none; animation:rise .5s ease both}
+  .section.active{display:block}
+  @keyframes rise{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+  .inner{max-width:var(--maxw); margin:0 auto; padding:54px 56px 96px}
+  @media (max-width:1080px){ .inner{padding:44px 34px 80px} }
+
+  /* ---------- shared type ---------- */
+  .eyebrow{font-family:"IBM Plex Mono"; font-size:11.5px; letter-spacing:.2em; text-transform:uppercase;
+    color:var(--brass); margin:0 0 14px; display:flex; align-items:center; gap:12px}
+  .eyebrow::after{content:""; height:1px; flex:1; background:var(--rule)}
+  h1{font-family:"Fraunces"; font-weight:500; font-size:clamp(34px,5vw,56px); line-height:1.04;
+    letter-spacing:-.01em; margin:0 0 18px}
+  h2{font-family:"Fraunces"; font-weight:500; font-size:clamp(26px,3.4vw,38px); line-height:1.08; margin:0 0 14px; letter-spacing:-.01em}
+  h3{font-family:"Fraunces"; font-weight:600; font-size:21px; margin:0 0 8px; letter-spacing:-.005em}
+  p.lead{font-size:19px; line-height:1.55; color:var(--ink-2); max-width:62ch}
+  p{max-width:68ch}
+  .muted{color:var(--muted)}
+  a.link{color:#7a5a16; text-decoration:none; border-bottom:1px solid var(--brass); font-weight:500}
+  a.link:hover{background:var(--brass); color:#fff; border-radius:2px}
+
+  /* ---------- cover ---------- */
+  .cover{background:
+      radial-gradient(120% 80% at 85% -10%, rgba(189,149,81,.16), transparent 55%),
+      var(--ink);
+    color:var(--white); margin:-54px -56px 0; padding:78px 56px 70px; position:relative;
+    border-bottom:1px solid var(--rule-dark);}
+  @media (max-width:1080px){ .cover{margin:-44px -34px 0; padding:60px 34px} }
+  .cover .eyebrow{color:var(--brass-bright)}
+  .cover .eyebrow::after{background:var(--rule-dark)}
+  .cover h1{color:var(--white); max-width:18ch}
+  .cover h1 em{font-style:italic; color:var(--brass-bright)}
+  .cover p.lead{color:#cfd2e2}
+  .gridlines{position:absolute; inset:0; pointer-events:none; opacity:.5;
+    background-image:linear-gradient(var(--rule-dark) 1px,transparent 1px),linear-gradient(90deg,var(--rule-dark) 1px,transparent 1px);
+    background-size:44px 44px; mask-image:radial-gradient(120% 120% at 80% 0,#000,transparent 70%)}
+  .cover-meta{display:flex; flex-wrap:wrap; gap:10px; margin-top:30px}
+  .chip{font-family:"IBM Plex Mono"; font-size:12px; padding:7px 13px; border:1px solid var(--rule-dark);
+    border-radius:100px; color:#cfd2e2}
+  .chip b{color:var(--brass-bright); font-weight:500}
+
+  /* ---------- cards / grids ---------- */
+  .grid{display:grid; gap:18px; margin:28px 0}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  @media (max-width:980px){ .g3,.g4{grid-template-columns:1fr 1fr} }
+  @media (max-width:680px){ .g2,.g3,.g4{grid-template-columns:1fr} }
+  .card{background:var(--white); border:1px solid var(--rule); border-radius:14px; padding:22px 22px 20px;
+    box-shadow:var(--shadow); position:relative}
+  .card .tag{font-family:"IBM Plex Mono"; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--brass); margin-bottom:9px}
+  .card p{font-size:14.5px; color:var(--ink-2); margin:.4em 0 0}
+  .card.ink{background:var(--ink); color:var(--white); border-color:var(--rule-dark)}
+  .card.ink h3{color:var(--white)} .card.ink p{color:#cfd2e2}
+
+  .surface-card{display:flex; flex-direction:column; gap:0}
+  .surface-card .icon{width:42px;height:42px;border-radius:11px; display:grid; place-items:center;
+    background:var(--paper-2); margin-bottom:14px; border:1px solid var(--rule)}
+  .surface-card .icon svg{width:22px;height:22px}
+  .surface-card .role{font-family:"IBM Plex Mono"; font-size:11px; color:var(--muted); margin-top:2px; letter-spacing:.04em}
+
+  /* feature list */
+  ul.ticks{list-style:none; padding:0; margin:16px 0 0}
+  ul.ticks li{position:relative; padding:7px 0 7px 28px; border-bottom:1px dashed var(--rule); font-size:15px; color:var(--ink-2)}
+  ul.ticks li:last-child{border-bottom:0}
+  ul.ticks li::before{content:""; position:absolute; left:4px; top:14px; width:8px;height:8px;
+    border-right:2px solid var(--brass); border-bottom:2px solid var(--brass); transform:rotate(45deg)}
+  ul.ticks li b{color:var(--ink)}
+
+  /* steps */
+  .steps{counter-reset:step; margin:26px 0 0; display:flex; flex-direction:column; gap:14px}
+  .step{display:grid; grid-template-columns:46px 1fr; gap:18px; align-items:start;
+    background:var(--white); border:1px solid var(--rule); border-radius:13px; padding:18px 20px; box-shadow:var(--shadow)}
+  .step .n{counter-increment:step; font-family:"Fraunces"; font-weight:600; font-size:22px; color:var(--brass);
+    width:46px;height:46px; border:1px solid var(--rule); border-radius:50%; display:grid; place-items:center; background:var(--paper)}
+  .step .n::before{content:counter(step,decimal-leading-zero)}
+  .step h3{margin-bottom:4px}
+  .step p{font-size:14.5px; margin:0; color:var(--ink-2)}
+
+  code.k{font-family:"IBM Plex Mono"; font-size:13px; background:var(--ink); color:#e8e3d4;
+    padding:2px 7px; border-radius:5px; white-space:nowrap}
+  pre{background:var(--ink); color:#e8e3d4; border:1px solid var(--rule-dark); border-radius:11px;
+    padding:16px 18px; overflow:auto; font-family:"IBM Plex Mono"; font-size:13px; line-height:1.7; margin:14px 0}
+  pre .c{color:#8b91ad}
+  pre .g{color:var(--brass-bright)}
+
+  /* callout */
+  .note{display:flex; gap:14px; background:var(--paper-2); border:1px solid var(--rule);
+    border-left:3px solid var(--brass); border-radius:10px; padding:16px 18px; margin:20px 0; font-size:14.5px; color:var(--ink-2)}
+  .note .b{font-weight:600; color:var(--ink); font-family:"IBM Plex Mono"; font-size:12px; letter-spacing:.08em; text-transform:uppercase}
+
+  /* matrix table */
+  .matrix{width:100%; border-collapse:collapse; margin:24px 0; font-size:14.5px; background:var(--white);
+    border:1px solid var(--rule); border-radius:12px; overflow:hidden}
+  .matrix th,.matrix td{text-align:left; padding:13px 16px; border-bottom:1px solid var(--rule); vertical-align:top}
+  .matrix thead th{background:var(--ink); color:#fff; font-family:"IBM Plex Mono"; font-size:11px; letter-spacing:.1em; text-transform:uppercase; font-weight:500}
+  .matrix tbody tr:last-child td{border-bottom:0}
+  .matrix tbody tr:hover{background:var(--paper)}
+  .matrix .task{font-weight:600; color:var(--ink)}
+  .pill{display:inline-block; font-family:"IBM Plex Mono"; font-size:11px; padding:3px 9px; border-radius:100px; font-weight:500}
+  .pill.chat{background:#e7eaf6; color:#33406b}
+  .pill.cw{background:#ece2cf; color:#7a5a16}
+  .pill.cc{background:#dde9e2; color:#27543f}
+  .pill.cd{background:#f0dfe6; color:#7c2f50}
+
+  /* resources */
+  .res{display:grid; grid-template-columns:1fr; gap:0; border:1px solid var(--rule); border-radius:13px; overflow:hidden; background:var(--white); margin-top:8px}
+  .res a{display:grid; grid-template-columns:200px 1fr auto; gap:16px; align-items:center;
+    padding:15px 20px; border-bottom:1px solid var(--rule); text-decoration:none; color:var(--ink); transition:background .14s}
+  .res a:last-child{border-bottom:0}
+  .res a:hover{background:var(--paper)}
+  .res .name{font-weight:600; font-family:"Fraunces"; font-size:17px}
+  .res .desc{font-size:13.5px; color:var(--muted); max-width:60ch}
+  .res .go{font-family:"IBM Plex Mono"; font-size:12px; color:var(--brass); white-space:nowrap}
+  @media (max-width:780px){ .res a{grid-template-columns:1fr; gap:4px} .res .go{margin-top:4px} }
+
+  /* plan timeline */
+  .week{display:grid; grid-template-columns:120px 1fr; gap:20px; padding:20px 0; border-bottom:1px solid var(--rule)}
+  .week:last-child{border-bottom:0}
+  .week .day{font-family:"IBM Plex Mono"; font-size:12px; letter-spacing:.08em; color:var(--brass); text-transform:uppercase; padding-top:3px}
+  .week h3{margin-bottom:6px}
+  @media (max-width:680px){ .week{grid-template-columns:1fr; gap:6px} }
+
+  /* footer nav */
+  .pager{display:flex; justify-content:space-between; gap:14px; margin-top:46px; padding-top:24px; border-top:1px solid var(--rule)}
+  .pager button{all:unset; cursor:pointer; font-family:"IBM Plex Mono"; font-size:13px; color:var(--ink);
+    padding:11px 18px; border:1px solid var(--rule); border-radius:100px; background:var(--white); transition:.15s}
+  .pager button:hover{background:var(--ink); color:#fff; border-color:var(--ink)}
+  .pager button[disabled]{opacity:.35; pointer-events:none}
+  .pager .next{background:var(--ink); color:#fff; border-color:var(--ink)}
+  .pager .next:hover{background:var(--brass); border-color:var(--brass)}
+
+  /* mobile sidebar */
+  .menu-btn{display:none}
+  @media (max-width:860px){
+    .wrap{grid-template-columns:1fr}
+    aside{position:fixed; z-index:40; width:280px; transform:translateX(-100%); transition:transform .25s}
+    aside.open{transform:none}
+    .menu-btn{display:flex; align-items:center; gap:9px; position:fixed; z-index:50; top:14px; left:14px;
+      background:var(--ink); color:#fff; border:none; border-radius:100px; padding:10px 16px; cursor:pointer;
+      font-family:"IBM Plex Mono"; font-size:12px; box-shadow:var(--shadow)}
+    .cover{padding-top:74px}
+    .scrim{display:none; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:35}
+    .scrim.show{display:block}
+  }
+  .small{font-size:13px}
+</style>
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Open menu">☰ Sections</button>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+
+  <!-- SIDEBAR -->
+  <aside id="aside">
+    <div class="brand"><span class="tod">Tale of Design</span><span class="dot"></span></div>
+    <p class="brand-sub">Working with Claude · A brief for Rashad</p>
+    <nav class="sections" id="nav">
+      <button data-i="0" class="active"><span class="num">00</span> Start here</button>
+      <button data-i="1"><span class="num">01</span> The four surfaces</button>
+      <button data-i="2"><span class="num">02</span> Claude in chat</button>
+      <button data-i="3"><span class="num">03</span> Claude Cowork</button>
+      <button data-i="4"><span class="num">04</span> Claude Code</button>
+      <button data-i="5"><span class="num">05</span> Setting up Claude Code</button>
+      <button data-i="6"><span class="num">06</span> Claude Design</button>
+      <button data-i="7"><span class="num">07</span> Which tool, when</button>
+      <button data-i="8"><span class="num">08</span> Courses &amp; tutorials</button>
+      <button data-i="9"><span class="num">09</span> Your first week</button>
+    </nav>
+    <div class="aside-foot">
+      Prepared <span class="mono">23 Jun 2026</span>.<br>
+      Tailored to TOD document work, your SaaS builds (MapRank, Cerebello), and render-prompt workflows.<br><br>
+      Tip: use <span class="mono">←</span> / <span class="mono">→</span> to move between sections.
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main id="main">
+
+    <!-- 00 START -->
+    <section class="section active">
+      <div class="inner">
+        <div class="cover">
+          <div class="gridlines"></div>
+          <p class="eyebrow">Personal briefing</p>
+          <h1>You already use Claude well. Here's the <em>other three rooms</em> you haven't walked into yet.</h1>
+          <p class="lead">You run TOD's document production, build SaaS products, ship websites, and engineer render prompts — mostly through chat and your custom skills. That's one surface. Claude is actually four: <b>Chat</b>, <b>Cowork</b>, <b>Code</b>, and <b>Design</b>. This brief shows where each one earns its place in your specific work, how to set up Claude Code from zero, and exactly where Anthropic's free courses live.</p>
+          <div class="cover-meta">
+            <span class="chip">For: <b>Interior architecture · product · web</b></span>
+            <span class="chip">Covers: <b>Chat · Cowork · Code · Design</b></span>
+            <span class="chip">Plus: <b>Official courses + setup</b></span>
+          </div>
+        </div>
+
+        <div class="grid g3">
+          <div class="card">
+            <div class="tag">Where you are</div>
+            <h3>Chat + skills</h3>
+            <p>Quotations, BOQs, payment schedules, render JSON — you drive these through chat with your <span class="mono">tod-*</span> and render skills. Strong foundation.</p>
+          </div>
+          <div class="card">
+            <div class="tag">What you're missing</div>
+            <h3>Local + agentic</h3>
+            <p>Cowork runs your skills directly on folders of files on your PC. Claude Code builds and maintains your actual SaaS codebases.</p>
+          </div>
+          <div class="card">
+            <div class="tag">What's new for you</div>
+            <h3>Visual prototyping</h3>
+            <p>Claude Design turns a sentence into a live, on-brand landing page or pitch deck — then hands the code to Claude Code to build for real.</p>
+          </div>
+        </div>
+
+        <div class="note">
+          <div><span class="b">Read it in order or jump around</span><br>
+          Sections 02–06 explain each surface for your work. Section 07 is a decision table mapping your real tasks to the right tool. Section 08 has every official course and tutorial link. Section 09 is a one-week plan.</div>
+        </div>
+
+        <div class="pager"><button disabled>← Back</button><button class="next" data-go="1">Next: The four surfaces →</button></div>
+      </div>
+    </section>
+
+    <!-- 01 FOUR SURFACES -->
+    <section class="section">
+      <div class="inner">
+        <p class="eyebrow">01 — Orientation</p>
+        <h1>One Claude, four surfaces</h1>
+        <p class="lead">Same intelligence underneath. What changes is <b>what it can touch</b>: a chat window, the files on your computer, your codebase in a terminal, or a visual canvas. Pick the surface by what the job needs to reach.</p>
+
+        <div class="grid g2">
+          <div class="card surface-card">
+            <div class="icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#bd9551" stroke-width="1.6"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.7-.86L3 21l1.86-5.8A8.5 8.5 0 1 1 21 11.5z"/></svg>
+            </div>
+            <h3>Claude in chat</h3>
+            <div class="role">claude.ai · app · this window</div>
+            <p>Thinking, drafting, research, and running your custom skills to produce documents. Your home base today. Best when the work lives <b>inside the conversation</b>.</p>
+          </div>
+
+          <div class="card surface-card">
+            <div class="icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#bd9551" stroke-width="1.6"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            </div>
+            <h3>Claude Cowork</h3>
+            <div class="role">desktop app · knowledge work</div>
+            <p>An agent that works directly with the <b>files, folders and apps on your PC</b> — reading drawing packages, editing spreadsheets, producing real output files. No terminal, no coding needed.</p>
+          </div>
+
+          <div class="card surface-card">
+            <div class="icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#bd9551" stroke-width="1.6"><path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13 6l-2 12"/></svg>
+            </div>
+            <h3>Claude Code</h3>
+            <div class="role">terminal · VS Code · desktop · web</div>
+            <p>An agentic engineer that <b>reads, plans, writes and ships code</b> across your whole project. This is the tool for MapRank, Cerebello, and any real website or app.</p>
+          </div>
+
+          <div class="card surface-card">
+            <div class="icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#bd9551" stroke-width="1.6"><path d="M12 19l7-7-4-4-7 7v4zM3 21l3-1 12-12-2-2L4 18z"/><path d="M3 21h7"/></svg>
+            </div>
+            <h3>Claude Design</h3>
+            <div class="role">claude.ai/design · beta</div>
+            <p>A <b>chat-plus-canvas</b> where you describe a page or deck and Claude renders it live as real HTML/CSS — then exports to Canva, PPTX, PDF, or hands off to Claude Code.</p>
+          </div>
+        </div>
+
+        <h2 style="margin-top:36px">The mental model</h2>
+        <p>Think of it as <b>reach</b>. Chat reaches its own window. Cowork reaches your desktop files. Claude Code reaches your codebase. Claude Design reaches a visual canvas. The deeper a job is wired into your computer or your code, the further right you move.</p>
+
+        <div class="pager"><button data-go="0">← Start</button><button class="next" data-go="2">Next: Claude in chat →</button></div>
+      </div>
+    </section>
+
+    <!-- 02 CHAT -->
+    <section class="section">
+      <div class="inner">
+        <p class="eyebrow">02 — The surface you already own</p>
+        <h1>Claude in chat</h1>
+        <p class="lead">This is where your <span class="mono">tod-quotation</span>, <span class="mono">tod-payment-schedule</span>, and render-JSON skills already live. The goal here isn't to teach you chat — it's to make sure you're using the features around it that you may not have switched on.</p>
+
+        <h2 style="margin-top:30px">For your work, lean on these</h2>
+        <div class="grid g2">
+          <div class="card">
+            <div class="tag">Documents</div>
+            <h3>Skills + file creation</h3>
+            <p>Keep doing what works: upload a drawing PDF, trigger the right skill, get a branded BOQ or schedule out as PDF/Excel. The engine that builds those files is on by default in this interface.</p>
+          </div>
+          <div class="card">
+            <div class="tag">Carry-over context</div>
+            <h3>Memory &amp; past chats</h3>
+            <p>Claude already recalls your firm, your palette (navy <span class="mono">#1A1A2E</span> + gold <span class="mono">#C9A96E</span>), and your projects. Turn on <b>search past chats</b> so it can pull a specific old quotation or render brief on request.</p>
+          </div>
+          <div class="card">
+            <div class="tag">Research</div>
+            <h3>Web search + deep research</h3>
+            <p>For Kerala market rate refreshes, US-market SaaS validation, or competitor scans — let it search live instead of guessing. Use <b>Deep research</b> for the bigger market questions.</p>
+          </div>
+          <div class="card">
+            <div class="tag">Reasoning</div>
+            <h3>Your First-Principles skill</h3>
+            <p>For new product ideation (the next MapRank, a physical-product concept), chat is the right room — it's where your <span class="mono">first-principle</span> skill and back-and-forth thinking happen.</p>
+          </div>
+        </div>
+
+        <div class="note"><div><span class="b">Quiet upgrade</span><br>
+          Put durable preferences (tone, default formats, recurring firm details) into <b>Settings → user preferences</b>, and your writing voice into a <b>Style</b>. Then every chat starts pre-tuned to TOD without you re-explaining.</div></div>
+
+        <h3 style="margin-top:26px">When chat is the wrong room</h3>
+        <p>If a job means touching <b>many files at once on your PC</b> → that's Cowork. If it means <b>changing code in a real project</b> → that's Claude Code. If it means <b>iterating on a visual layout</b> → that's Claude Design. Chat is for thinking and single-shot production.</p>
+
+        <div class="pager"><button data-go="1">← Four surfaces</button><button class="next" data-go="3">Next: Claude Cowork →</button></div>
+      </div>
+    </section>
+
+    <!-- 03 COWORK -->
+    <section class="section">
+      <div class="inner">
+        <p class="eyebrow">03 — Your desktop, with hands</p>
+        <h1>Claude Cowork</h1>
+        <p class="lead">Cowork is a desktop app where Claude works directly on the <b>files and folders on your computer</b> — opening them, editing them, and saving real outputs back. It's built for knowledge work, not coding, which makes it a natural fit for the heaviest part of your week: TOD document production.</p>
+
+        <div class="grid g2" style="margin-top:28px">
+          <div>
+            <h3>Why it matters for you specifically</h3>
+            <p>Today, a multi-page drawing package means uploading into chat one batch at a time. Cowork can be pointed at a <b>whole project folder</b> on your PC and work through it — exactly the kind of batch work you already do: categorising drawings by furniture type, stamping room labels, generating a room-wise quotation across many sheets, then writing the schedule and material list beside them.</p>
+            <ul class="ticks">
+              <li><b>Runs your skills locally</b> — the same <span class="mono">tod-*</span> logic, applied to files on disk.</li>
+              <li><b>Reads a folder of PDFs</b> and produces categorised, labelled output without one-by-one uploads.</li>
+              <li><b>Edits real Excel/Word/PPTX</b> in place and saves them back where you need them.</li>
+              <li><b>Can use other tools</b> — Excel, PowerPoint, Chrome, and Design — as part of one job.</li>
+            </ul>
+          </div>
+          <div class="card ink">
+            <div class="tag" style="color:var(--brass-bright)">A realistic TOD job</div>
+            <p style="font-size:15px"><b>“Here's the Muneer project folder.”</b></p>
+            <p>Point Cowork at the folder. Ask it to: split the drawing set by room, label each detail sheet, build a room-wise BOQ in your format, draft the payment schedule, and save everything into a <span class="mono">/deliverables</span> subfolder — as a single run, on your machine.</p>
+            <p class="small" style="color:var(--muted-ink); margin-top:14px">What used to be a morning of uploads becomes one instruction and a review pass.</p>
+          </div>
+        </div>
+
+        <div class="note"><div><span class="b">How to reach it</span><br>
+          Cowork is a desktop app, and it can also be driven remotely from the Claude mobile app. Confirm availability on your plan from the in-app menu — features and rollout change, so check <a class="link" href="https://support.claude.com">support.claude.com</a> for the current state.</div></div>
+
+        <h3 style="margin-top:22px">The honest boundary</h3>
+        <p>Cowork is a capable agent acting on your real files — review its output the way you'd review a junior's. It shines on document and data work. For building software, drop down to Claude Code; for visual layout exploration, use Claude Design.</p>
+
+        <div class="pager"><button data-go="2">← Claude in chat</button><button class="next" data-go="4">Next: Claude Code →</button></div>
+      </div>
+    </section>
+
+    <!-- 04 CLAUDE CODE -->
+    <section class="section">
+      <div class="inner">
+        <p class="eyebrow">04 — The engineer in your terminal</p>
+        <h1>Claude Code</h1>
+        <p class="lead">Claude Code is an <b>agentic coding tool</b>: you describe what you want in plain language, and it explores your codebase, plans the change, writes it across multiple files, runs it, and fixes what breaks. For MapRank, Cerebello, ClientFlow, and every landing page you ship, this is the tool that does the real building.</p>
+
+        <div class="grid g3" style="margin-top:26px">
+          <div class="card"><div class="tag">It's agentic</div><h3>Not autocomplete</h3><p>Treat it like a senior developer, not a snippet box. It reads the whole project, plans, edits many files, and verifies — the loop is <b>explore → plan → code → commit</b>.</p></div>
+          <div class="card"><div class="tag">It knows git</div><h3>Ships, not just types</h3><p>It stages changes, writes commit messages, branches, and opens pull requests. “Commit my changes with a clear message” is a valid instruction.</p></div>
+          <div class="card"><div class="tag">It lives everywhere</div><h3>Terminal or GUI</h3><p>Use the terminal, the <b>VS Code</b> extension, JetBrains, the <b>Desktop app</b> (no terminal), or the web at <span class="mono">claude.ai/code</span>.</p></div>
+        </div>
+
+        <h2 style="margin-top:34px">What you'd actually use it for</h2>
+        <table class="matrix">
+          <thead><tr><th style="width:34%">Your project</th><th>What Claude Code does</th></tr></thead>
+          <tbody>
+            <tr><td class="task">MapRank</td><td>Add a feature, fix a ranking-grid bug, refactor the scraping logic, write tests, wire up a new API endpoint — across the real repo.</td></tr>
+            <tr><td class="task">Cerebello</td><td>Build the saved-content organiser UI, integrate the Firebase/Groq stack, ship the $1/mo Pro tier billing flow.</td></tr>
+            <tr><td class="task">Client / TOD sites &amp; HÁD-style landing pages</td><td>Turn a design into a working multi-page site, make it responsive, deploy it. Pairs perfectly with a Claude Design handoff (Section 06).</td></tr>
+            <tr><td class="task">Throwaway tooling</td><td>Quick scripts to batch-rename render exports, convert file formats, or reorganise project assets.</td></tr>
+          </tbody>
+        </table>
+
+        <div class="note"><div><span class="b">The one habit that matters most</span><br>
+          Create a <span class="mono">CLAUDE.md</span> file in each project (run <span class="mono">/init</span> and it drafts one for you). It's a short markdown file that tells Claude your stack, conventions, and commands — loaded automatically every session. It's the single highest-leverage setup step, the codebase equivalent of your <span class="mono">tod-*</span> skills.</div></div>
+
+        <p class="small muted">Requires a paid plan (Pro, Max, Team, or Enterprise) or API access — the free tier doesn't include Claude Code. Full setup is on the next page.</p>
+
+        <div class="pager"><button data-go="3">← Claude Cowork</button><button class="next" data-go="5">Next: Set up Claude Code →</button></div>
+      </div>
+    </section>
+
+    <!-- 05 SETUP -->
+    <section class="section">
+      <div class="inner">
+        <p class="eyebrow">05 — Zero to first session</p>
+        <h1>Setting up Claude Code</h1>
+        <p class="lead">You're on Windows, so I've put the Windows path first. Two routes: the <b>native installer</b> (recommended — no Node.js needed, auto-updates) or <b>npm</b> (if you'd rather use the Node toolchain you already have). Pick one. Whole thing takes under five minutes.</p>
+
+        <div class="note"><div><span class="b">Before you start</span><br>
+          You need a paid Claude plan (Pro / Max / Team / Enterprise) or API access. On <b>native Windows</b> you'll also need <b>Git for Windows</b> installed first. Prefer not to use the terminal at all? The <b>Desktop app</b> gives you Claude Code with a graphical interface — download it for Windows and skip the command line.</div></div>
+
+        <h2 style="margin-top:30px">Route A — Native installer <span class="small muted" style="font-weight:400">(recommended)</span></h2>
+        <div class="steps">
+          <div class="step"><div class="n"></div><div><h3>Install Git for Windows</h3><p>Native Claude Code on Windows needs it. Grab it from git-scm.com and run the installer with defaults. (On WSL you don't need this — see Route C.)</p></div></div>
+          <div class="step"><div class="n"></div><div><h3>Run the native install command</h3><p>Open PowerShell and run the installer. It downloads the Claude Code binary, puts it on your PATH, and sets up background auto-updates. No Node.js required.</p>
+            <pre><span class="c"># PowerShell — the official native installer</span>
+irm https://claude.ai/install.ps1 | iex</pre>
+            <p class="small muted">macOS/Linux equivalent is a <span class="mono">curl … | bash</span> one-liner. Always confirm the current command from the official docs linked below before pasting.</p></div></div>
+          <div class="step"><div class="n"></div><div><h3>Verify it installed</h3><p>Open a fresh terminal and check the version, then run the built-in diagnostic.</p>
+            <pre>claude --version
+claude doctor   <span class="c"># checks your environment, reports any issues</span></pre></div></div>
+          <div class="step"><div class="n"></div><div><h3>Log in</h3><p>Run <span class="mono">claude</span>. It opens your browser for a one-time sign-in to your Anthropic account and stores the token locally.</p></div></div>
+        </div>
+
+        <h2 style="margin-top:34px">Route B — npm <span class="small muted" style="font-weight:400">(if you already use Node.js)</span></h2>
+        <div class="steps">
+          <div class="step"><div class="n"></div><div><h3>Check Node.js is 18 or higher</h3><p>Claude Code via npm needs Node 18+. Check it; install the LTS from nodejs.org if you're below.</p>
+            <pre>node --version   <span class="c"># want v18.0.0 or higher</span></pre></div></div>
+          <div class="step"><div class="n"></div><div><h3>Install globally</h3><p>One command. <b>Don't</b> use <span class="mono">sudo</span> — if you hit permission errors, fix your npm prefix instead.</p>
+            <pre>npm install -g <span class="g">@anthropic-ai/claude-code</span></pre>
+            <p class="small muted">Note: the npm install doesn't auto-update — you'll update it manually, unlike the native installer.</p></div></div>
+          <div class="step"><div class="n"></div><div><h3>Verify &amp; log in</h3><p>Same as the native route: <span class="mono">claude --version</span>, then run <span class="mono">claude</span> and sign in through the browser.</p></div></div>
+        </div>
+
+        <h2 style="margin-top:34px">Route C — WSL <span class="small muted" style="font-weight:400">(the classic Windows path)</span></h2>
+        <p>If you'd rather work in a Linux environment on Windows, install <b>WSL2</b> (Ubuntu), then run the Linux installer <em>inside</em> the WSL terminal — not from PowerShell. You install and launch <span class="mono">claude</span> from within WSL. No Git for Windows needed on this route. Keep your project files on the Linux filesystem (e.g. <span class="mono">~/projects</span>) for speed.</p>
+
+        <div class="note"><div><span class="b">First real session</span><br>
+          <span class="mono">cd</span> into one of your projects, run <span class="mono">claude</span>, then type <span class="mono">/init</span> to generate a <span class="mono">CLAUDE.md</span>. After that, just talk to it: <em>“explain how the ranking grid is calculated”</em> or <em>“add a loading state to the results page and commit it.”</em></div></div>
+
+        <div class="card ink">
+          <div class="tag" style="color:var(--brass-bright)">Official source of truth</div>
+          <p>Commands and requirements change. Before installing, glance at the official docs so you paste the current command:</p>
+          <p class="mono small" style="margin-top:8px"><a class="link" style="color:var(--brass-bright); border-color:var(--brass)" href="https://docs.claude.com/en/docs/claude-code/overview">docs.claude.com/en/docs/claude-code/overview</a></p>
+        </div>
+
+        <div class="pager"><button data-go="4">← Claude Code</button><button class="next" data-go="6">Next: Claude Design →</button></div>
+      </div>
+    </section>
+
+    <!-- 06 DESIGN -->
+    <section class="section">
+      <div class="inner">
+        <p class="eyebrow">06 — Describe it, see it, ship it</p>
+        <h1>Claude Design</h1>
+        <p class="lead">Launched by Anthropic Labs in April 2026, Claude Design is a <b>chat panel beside a live canvas</b>. You describe a page, deck, or prototype; Claude renders it as real HTML/CSS you can refine — by chatting, commenting directly on elements, dragging things around, or nudging sliders for colour, spacing and layout. For a designer who also builds web, this sits right in your lane.</p>
+
+        <div class="grid g2" style="margin-top:26px">
+          <div>
+            <h3>What it's genuinely good for — for you</h3>
+            <ul class="ticks">
+              <li><b>Client pitch decks &amp; one-pagers</b> — go from outline to an on-brand deck, export to PPTX or Canva.</li>
+              <li><b>Landing pages &amp; marketing pages</b> — the HÁD / Cerebello kind of page, as a working prototype, fast.</li>
+              <li><b>SaaS UI exploration</b> — try a dozen directions for a MapRank or Cerebello screen before you commit to building.</li>
+              <li><b>Interactive prototypes</b> — clickable flows you can share and test without writing code first.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>The features that make it yours</h3>
+            <ul class="ticks">
+              <li><b>Brand built in</b> — point it at a codebase, design files, or a deck once; it extracts your colours, type and components and reuses them on every project.</li>
+              <li><b>Import real context</b> — text, images, DOCX/PPTX/XLSX, a codebase, or grab elements from a live site with the web-capture tool.</li>
+              <li><b>Export anywhere</b> — PDF, PPTX, standalone HTML, internal share URL, and connectors to Canva, Vercel, Figma-adjacent tools and more.</li>
+              <li><b>Handoff to Claude Code</b> — when a design is ready, it packages a bundle Claude Code builds into production code. This is the bridge.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card ink" style="margin-top:8px">
+          <div class="tag" style="color:var(--brass-bright)">The workflow that connects three surfaces</div>
+          <p style="font-size:15px"><b>Design → Code → live site, in one arc:</b></p>
+          <p>Describe the page in <b>Claude Design</b> → iterate on the canvas until the look is right → trigger the <b>handoff to Claude Code</b> → Claude Code builds and deploys the real, responsive site. You stay in your strength (visual judgement) and let the tools carry the implementation.</p>
+        </div>
+
+        <div class="note"><div><span class="b">Two honest notes</span><br>
+          It's still in <b>beta / research preview</b> and included with paid plans (Pro, Max, Team, Enterprise) at <span class="mono">claude.ai/design</span> — not sold separately. It's a <b>complement</b> to Figma/Canva, not a replacement, and early on it could burn through usage quickly; a June 2026 update reduced that and added direct canvas editing. Check current limits before a heavy session.</div></div>
+
+        <div class="pager"><button data-go="5">← Set up Claude Code</button><button class="next" data-go="7">Next: Which tool, when →</button></div>
+      </div>
+    </section>
+
+    <!-- 07 MATRIX -->
+    <section class="section">
+      <div class="inner">
+        <p class="eyebrow">07 — The decision table</p>
+        <h1>Which tool, when</h1>
+        <p class="lead">Your actual recurring work, mapped to the surface that fits best. When two could work, the <b>bold</b> one is where I'd start.</p>
+
+        <table class="matrix">
+          <thead><tr><th style="width:42%">The task</th><th>Best surface</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td class="task">Room-wise quotation / BOQ from a drawing PDF</td><td><span class="pill cw">Cowork</span> <span class="pill chat">Chat</span></td><td>Single file → chat works today. A whole folder of drawings → Cowork runs the skill across all of it.</td></tr>
+            <tr><td class="task">TOD payment schedule (the “Ask” flow)</td><td><span class="pill chat">Chat</span></td><td>Conversational intake; your skill is built for it. Keep it here.</td></tr>
+            <tr><td class="task">Categorising + labelling a multi-page drawing set</td><td><span class="pill cw">Cowork</span></td><td>Batch file work on disk — exactly Cowork's job.</td></tr>
+            <tr><td class="task">Render JSON prompts (interiors, exteriors)</td><td><span class="pill chat">Chat</span></td><td>Reasoning + your render skills + image reading. Stays in chat.</td></tr>
+            <tr><td class="task">Client pitch deck / presentation sheet</td><td><span class="pill cd">Design</span> <span class="pill cw">Cowork</span></td><td>Design for fast visual exploration + Canva/PPTX export; Cowork if it's data-into-an-existing-template.</td></tr>
+            <tr><td class="task">A landing page concept (HÁD / Cerebello style)</td><td><span class="pill cd">Design</span></td><td>See it live in minutes, iterate visually, then hand off to build.</td></tr>
+            <tr><td class="task">Actually building / fixing MapRank or Cerebello</td><td><span class="pill cc">Code</span></td><td>Real multi-file codebase work, git, deploy. Only Claude Code reaches here.</td></tr>
+            <tr><td class="task">Turning a finished design into a deployed site</td><td><span class="pill cd">Design</span> → <span class="pill cc">Code</span></td><td>Design handoff bundle → Claude Code builds and ships it.</td></tr>
+            <tr><td class="task">New product / SaaS ideation (first principles)</td><td><span class="pill chat">Chat</span></td><td>Open-ended thinking with your <span class="mono">first-principle</span> skill.</td></tr>
+            <tr><td class="task">Market research (Kerala rates, US SaaS)</td><td><span class="pill chat">Chat</span></td><td>Web search + Deep research in the conversation.</td></tr>
+            <tr><td class="task">Batch-renaming / converting render exports</td><td><span class="pill cc">Code</span> <span class="pill cw">Cowork</span></td><td>A quick script in Claude Code, or Cowork if you'd rather not touch a terminal.</td></tr>
+          </tbody>
+        </table>
+
+        <div class="note"><div><span class="b">One sentence to remember</span><br>
+          <b>Thinking &amp; documents → Chat. Files on my PC → Cowork. Code → Claude Code. A look I need to see → Claude Design.</b></div></div>
+
+        <div class="pager"><button data-go="6">← Claude Design</button><button class="next" data-go="8">Next: Courses &amp; tutorials →</button></div>
+      </div>
+    </section>
+
+    <!-- 08 RESOURCES -->
+    <section class="section">
+      <div class="inner">
+        <p class="eyebrow">08 — Where to actually learn this</p>
+        <h1>Courses &amp; tutorials</h1>
+        <p class="lead">The “book / study packages” you heard about are <b>Anthropic Academy</b> — Anthropic's official, free learning platform (hosted on Skilljar). It launched in March 2026 and now runs 17+ self-paced courses with completion certificates, across three tracks: AI Fluency, product training, and developer deep-dives.</p>
+
+        <h2 style="margin-top:28px">The hubs</h2>
+        <div class="res">
+          <a href="https://anthropic.skilljar.com/" target="_blank" rel="noopener">
+            <span class="name">Anthropic Academy</span>
+            <span class="desc">The course platform itself — video lessons, quizzes, certificates. Start here. Free; needs a Skilljar sign-in.</span>
+            <span class="go">open ↗</span></a>
+          <a href="https://www.anthropic.com/learn" target="_blank" rel="noopener">
+            <span class="name">Anthropic Learn</span>
+            <span class="desc">The broader learning hub — guides for AI Fluency, API, MCP, and Claude Code, plus links into the Academy.</span>
+            <span class="go">open ↗</span></a>
+          <a href="https://claude.com/resources/tutorials" target="_blank" rel="noopener">
+            <span class="name">Claude Tutorials</span>
+            <span class="desc">Video + written guides: Claude Code remote control, Cowork, model selection, and more.</span>
+            <span class="go">open ↗</span></a>
+        </div>
+
+        <h2 style="margin-top:34px">Courses worth your time, in order</h2>
+        <div class="res">
+          <a href="https://anthropic.skilljar.com/" target="_blank" rel="noopener">
+            <span class="name">Claude Code 101</span>
+            <span class="desc">For anyone new to a coding agent. Teaches the explore → plan → code → commit loop, and install across terminal, VS Code, JetBrains, Desktop and web. Your starting point for Section 04–05.</span>
+            <span class="go">academy ↗</span></a>
+          <a href="https://anthropic.skilljar.com/claude-code-in-action" target="_blank" rel="noopener">
+            <span class="name">Claude Code in Action</span>
+            <span class="desc">The operational, hands-on follow-up — real workflows for using Claude Code day to day.</span>
+            <span class="go">academy ↗</span></a>
+          <a href="https://anthropic.skilljar.com/" target="_blank" rel="noopener">
+            <span class="name">Introduction to Claude Cowork</span>
+            <span class="desc">The official course on the desktop agent — written for non-developers too. Maps directly to Section 03.</span>
+            <span class="go">academy ↗</span></a>
+          <a href="https://anthropic.skilljar.com/" target="_blank" rel="noopener">
+            <span class="name">Introduction to Agent Skills</span>
+            <span class="desc">How to write your own SKILL.md from scratch — frontmatter, triggers, structure. You already build skills; this sharpens them and helps you make Claude Code skills.</span>
+            <span class="go">academy ↗</span></a>
+          <a href="https://anthropic.skilljar.com/" target="_blank" rel="noopener">
+            <span class="name">Introduction to Subagents</span>
+            <span class="desc">Delegating isolated tasks to sub-agents in Claude Code to keep big builds clean — useful once MapRank/Cerebello grow.</span>
+            <span class="go">academy ↗</span></a>
+          <a href="https://www.anthropic.com/learn" target="_blank" rel="noopener">
+            <span class="name">AI Fluency: Framework &amp; Foundations</span>
+            <span class="desc">The no-code course on what to delegate to AI and where human judgement still wins. Good grounding for how you run TOD with these tools.</span>
+            <span class="go">learn ↗</span></a>
+        </div>
+
+        <h2 style="margin-top:34px">For when you're building (developer)</h2>
+        <div class="res">
+          <a href="https://docs.claude.com/en/docs/claude-code/overview" target="_blank" rel="noopener">
+            <span class="name">Claude Code Docs</span>
+            <span class="desc">Full official documentation — install to advanced config, CLAUDE.md, MCP, hooks. The source of truth for setup.</span>
+            <span class="go">docs ↗</span></a>
+          <a href="https://github.com/anthropics/courses" target="_blank" rel="noopener">
+            <span class="name">anthropics/courses (GitHub)</span>
+            <span class="desc">Open-source Jupyter notebooks — learn by running code locally. Suits a build-by-doing style.</span>
+            <span class="go">github ↗</span></a>
+          <a href="https://github.com/anthropics/anthropic-cookbook" target="_blank" rel="noopener">
+            <span class="name">Anthropic Cookbook</span>
+            <span class="desc">Reference implementations — PDF processing, embeddings, citations, tool use. Reach for it after the basics.</span>
+            <span class="go">github ↗</span></a>
+        </div>
+
+        <div class="note"><div><span class="b">Worth knowing</span><br>
+          Academy courses are English-only for now, free, and need no credit card. Each ends with a certificate you can put on LinkedIn. Specific course names and counts shift as Anthropic adds more — the Academy hub is always the live list.</div></div>
+
+        <div class="pager"><button data-go="7">← Which tool, when</button><button class="next" data-go="9">Next: Your first week →</button></div>
+      </div>
+    </section>
+
+    <!-- 09 PLAN -->
+    <section class="section">
+      <div class="inner">
+        <p class="eyebrow">09 — A plan you can actually follow</p>
+        <h1>Your first week</h1>
+        <p class="lead">Don't adopt all four at once. Add one surface at a time, anchored to work you're already doing this week, so each one proves itself before the next.</p>
+
+        <div style="margin-top:22px">
+          <div class="week"><div class="day">Day 1–2</div><div>
+            <h3>Tighten the surface you own</h3>
+            <p>In chat: turn on <b>search past chats</b>, set your <b>user preferences</b> and a <b>Style</b> for TOD's voice. Take the <b>Claude 101 / AI Fluency</b> course (one sitting). Nothing to install — just a sharper home base.</p>
+          </div></div>
+          <div class="week"><div class="day">Day 3</div><div>
+            <h3>Install Claude Code</h3>
+            <p>Follow Section 05 (native installer route). Open a real project — MapRank or Cerebello — run <span class="mono">/init</span> to create its <span class="mono">CLAUDE.md</span>, then ask it to explain one part of the codebase. No edits yet; just let it read and prove it understands.</p>
+          </div></div>
+          <div class="week"><div class="day">Day 4</div><div>
+            <h3>Ship one small thing with Claude Code</h3>
+            <p>Pick a tiny real task — a bug fix or a small UI tweak — and let it plan, code, and commit. Watching one full loop end-to-end is worth more than any tutorial.</p>
+          </div></div>
+          <div class="week"><div class="day">Day 5</div><div>
+            <h3>Try Claude Design on a live need</h3>
+            <p>Next time a client wants a deck or you want a landing-page direction, build it in Claude Design instead of starting in Canva. Export to Canva/PPTX, or hand it to Claude Code to make real.</p>
+          </div></div>
+          <div class="week"><div class="day">Day 6–7</div><div>
+            <h3>Bring Cowork into the document grind</h3>
+            <p>Take one full TOD project folder and run a batch job in Cowork — categorise, label, quote, schedule. Compare it to your usual one-by-one flow. This is where the biggest time saving in your week probably lives.</p>
+          </div></div>
+        </div>
+
+        <div class="card ink" style="margin-top:26px">
+          <div class="tag" style="color:var(--brass-bright)">The shape of it</div>
+          <p style="font-size:16px">Chat stays your studio for thinking and documents. <b>Cowork</b> takes over the file-heavy grind. <b>Claude Code</b> becomes your build partner for products and sites. <b>Claude Design</b> is where a look gets decided before anyone builds it. Four rooms, one team.</p>
+        </div>
+
+        <p class="small muted" style="margin-top:24px">Product details here reflect the state as of 23 June 2026 and are paraphrased from Anthropic's official docs, announcements, and Academy listings. Availability, limits, and course catalogues change — the official links in Section 08 are always current.</p>
+
+        <div class="pager"><button data-go="8">← Courses &amp; tutorials</button><button disabled>End</button></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  const sections = Array.from(document.querySelectorAll('.section'));
+  const navBtns = Array.from(document.querySelectorAll('#nav button'));
+  const aside = document.getElementById('aside');
+  const scrim = document.getElementById('scrim');
+
+  function show(i){
+    i = Math.max(0, Math.min(sections.length-1, i));
+    sections.forEach((s,k)=> s.classList.toggle('active', k===i));
+    navBtns.forEach((b,k)=> b.classList.toggle('active', k===i));
+    window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'});
+    // close mobile menu
+    aside.classList.remove('open'); scrim.classList.remove('show');
+    current = i;
+  }
+  let current = 0;
+
+  document.getElementById('nav').addEventListener('click', e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    show(parseInt(b.dataset.i,10));
+  });
+  document.getElementById('main').addEventListener('click', e=>{
+    const b = e.target.closest('button[data-go]'); if(!b) return;
+    show(parseInt(b.dataset.go,10));
+  });
+  document.addEventListener('keydown', e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
+    if(e.key==='ArrowRight') show(current+1);
+    if(e.key==='ArrowLeft') show(current-1);
+  });
+
+  // mobile menu
+  const menuBtn = document.getElementById('menuBtn');
+  menuBtn.addEventListener('click', ()=>{ aside.classList.toggle('open'); scrim.classList.toggle('show'); });
+  scrim.addEventListener('click', ()=>{ aside.classList.remove('open'); scrim.classList.remove('show'); });
+</script>
+</body>
+</html>
